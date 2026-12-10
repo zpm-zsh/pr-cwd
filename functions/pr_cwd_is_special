@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 local dir="$1"
-local bookmark_icon="%{${c[blue]}${c[dim]}%}%{${c[reset]}%} "
+local bookmark_icon="%{${c[blue]}${c[dim]}%}${PR_CWD_BOOKMARK_SYMBOL//\%/%%}%{${c[reset]}%} "
 
 if [[ -z $dir ]]; then
   echo ''

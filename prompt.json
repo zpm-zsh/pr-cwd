@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "plugin": "zpm-zsh/pr-cwd",
+  "name": "Current directory",
+  "description": "Current directory with bookmark names, a home shortcut and a lock for read-only directories.",
+  "target": "segment",
+  "variable": "pr_cwd",
+  "async": true,
+  "requires": {
+    "plugins": [
+      "zpm-zsh/colors",
+      "zpm-zsh/helpers"
+    ]
+  },
+  "settings": {
+    "PR_CWD_BOOKMARK_SYMBOL": {
+      "type": "string",
+      "default": "",
+      "description": "Icon shown before a bookmarked directory name."
+    },
+    "PR_CWD_LOCK_SYMBOL": {
+      "type": "string",
+      "default": "",
+      "description": "Icon shown before the path when the directory is not writable."
+    }
+  },
+  "variants": [
+    {
+      "id": "home",
+      "description": "Home directory.",
+      "sample": [
+        {
+          "text": "~",
+          "style": [
+            "blue",
+            "bold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regular",
+      "description": "Regular directory: parent and current name separated by a red slash.",
+      "sample": [
+        {
+          "text": "~",
+          "style": [
+            "blue",
+            "bold"
+          ]
+        },
+        {
+          "text": "/",
+          "style": [
+            "red",
+            "bold"
+          ]
+        },
+        {
+          "text": "projects",
+          "style": [
+            "blue",
+            "bold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookmark",
+      "description": "Bookmarked directory: icon and bookmark name.",
+      "sample": [
+        {
+          "text": "{PR_CWD_BOOKMARK_SYMBOL} ",
+          "style": [
+            "blue",
+            "dim"
+          ]
+        },
+        {
+          "text": "work",
+          "style": [
+            "cyan",
+            "bold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read-only",
+      "description": "Directory without write permission: lock icon before the path.",
+      "sample": [
+        {
+          "text": "{PR_CWD_LOCK_SYMBOL} ",
+          "style": [
+            "red",
+            "dim"
+          ]
+        },
+        {
+          "text": "/",
+          "style": [
+            "red",
+            "bold"
+          ]
+        },
+        {
+          "text": "etc",
+          "style": [
+            "blue",
+            "bold"
+          ]
+        }
+      ]
+    }
+  ]
+}

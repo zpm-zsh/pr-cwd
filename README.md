@@ -12,6 +12,15 @@ This plugin has good integration with [zpm-zsh/bookmarks](https://github.com/zpm
 PROMPT='$pr_cwd ...REST OF PROMPT'
 ```
 
+## Settings
+
+Set these before the prompt is drawn; they are read on every prompt.
+
+| Variable | Default | Description |
+|---|---|---|
+| `PR_CWD_BOOKMARK_SYMBOL` | `` | Icon before a bookmarked directory name |
+| `PR_CWD_LOCK_SYMBOL` | `` | Icon before the path in a read-only directory |
+
 ## Installation
 
 ### This plugin depends on [zsh-helpers](https://github.com/zpm-zsh/helpers) and [zsh-colors](https://github.com/zpm-zsh/colors)
