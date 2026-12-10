@@ -1,0 +1,9 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    uses: zpm-zsh/prompt-builder/.github/workflows/plugin-test.yml@main

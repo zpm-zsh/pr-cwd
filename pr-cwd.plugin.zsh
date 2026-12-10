@@ -17,11 +17,14 @@ autoload -Uz pr_cwd_get_bookmark pr_cwd_is_special pr_cwd_get_regular_dir
 
 typeset -g pr_cwd
 
+: ${PR_CWD_BOOKMARK_SYMBOL:=}
+: ${PR_CWD_LOCK_SYMBOL:=}
+
 function _pr_cwd() {
   local local_cwd='' last_part first_part lock_icon=''
 
   if [[ ! -w "$PWD" ]]; then
-    lock_icon="%{${c[red]}${c[dim]}%}%{${c[reset]}%} "
+    lock_icon="%{${c[red]}${c[dim]}%}${PR_CWD_LOCK_SYMBOL//\%/%%}%{${c[reset]}%} "
   fi
 
   last_part="$(pr_cwd_is_special $PWD)"
@@ -49,4 +52,5 @@ function _pr_cwd() {
 
 autoload -Uz add-zsh-hook
 add-zsh-hook chpwd _pr_cwd
+add-zsh-hook precmd _pr_cwd
 _pr_cwd
