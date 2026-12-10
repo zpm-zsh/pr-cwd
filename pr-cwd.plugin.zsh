@@ -10,12 +10,14 @@ if [[ $PMSPEC != *f* ]] {
 [ -z "$XDG_CONFIG_HOME" ] && export XDG_CONFIG_HOME="$HOME/.config"
 
 if (( $+functions[zpm] )); then
+  zpm load zpm-zsh/colors
   zpm load zpm-zsh/helpers
 fi
 
 autoload -Uz pr_cwd_get_bookmark pr_cwd_is_special pr_cwd_get_regular_dir
 
 typeset -g pr_cwd
+typeset -g _pr_cwd_key=''
 
 : ${PR_CWD_BOOKMARK_SYMBOL:=}
 : ${PR_CWD_LOCK_SYMBOL:=}
@@ -47,10 +49,20 @@ function _pr_cwd() {
     fi
   fi
 
+  _pr_cwd_key="$PWD|$PR_CWD_BOOKMARK_SYMBOL|$PR_CWD_LOCK_SYMBOL|$(( ${#lock_icon} == 0 ))"
   pr_cwd=" ${lock_icon}%{${c[blue]}${c[bold]}%}${local_cwd}%{${c[reset]}%}"
+}
+
+# chpwd always recomputes; precmd recomputes only when the inputs changed.
+function _pr_cwd_precmd() {
+  local writable=0
+  [[ -w "$PWD" ]] && writable=1
+  local key="$PWD|$PR_CWD_BOOKMARK_SYMBOL|$PR_CWD_LOCK_SYMBOL|$writable"
+  [[ $key == "$_pr_cwd_key" ]] && return 0
+  _pr_cwd
 }
 
 autoload -Uz add-zsh-hook
 add-zsh-hook chpwd _pr_cwd
-add-zsh-hook precmd _pr_cwd
+add-zsh-hook precmd _pr_cwd_precmd
 _pr_cwd

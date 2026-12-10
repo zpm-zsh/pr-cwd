@@ -4,142 +4,50 @@ source "${PROMPT_BUILDER:-$HOME/Projects/GitHub/zpm-zsh/prompt-builder}/ci/harne
 load_plugin colors
 load_plugin helpers
 
+# the harness' plain() strips OSC 8 links ending in ST, helpers ends them with BEL
+hyperlink-file-pr() { print -r -- "$1" }
+
 local tmp="$(mktemp -d)"
 trap 'chmod -R u+w "$tmp"; command rm -rf "$tmp"' EXIT
 
 local home="$tmp/home"
 mkdir -p "$home/proj" "$home/plain" "$tmp/ro"
-local bookmarks="$tmp/bookmarks"
-print -r -- "~/proj|work" >| "$bookmarks"
-export HOME="$home" ZPM_BOOKMARKS_FILE="$bookmarks"
+print -r -- "~/proj|work" >| "$tmp/bookmarks"
+export HOME="$home" ZPM_BOOKMARKS_FILE="$tmp/bookmarks"
 
 local bookmark_icon=$'\xef\x91\xa1' lock_icon=$'\xef\x80\xa3'
 
-# plain text of the segment without the OSC 8 hyperlink escapes
-text() {
-  setopt local_options extended_glob
-  local out="$(plain "$pr_cwd")"
-  print -rn -- "${out//$'\e'\]8;;[^$'\a']#$'\a'/}"
-}
-
 cd "$home"
 load_plugin pr-cwd
 
 run_hooks
-assert_eq ' ~' "$(text)" 'home directory is shown as ~'
+assert_eq ' ~' "$(plain "$pr_cwd")" 'home directory is shown as ~'
 
 cd "$home/proj"
 run_hooks
-assert_eq " $bookmark_icon work" "$(text)" 'bookmarked directory shows the default icon and the bookmark name'
+assert_eq " $bookmark_icon work" "$(plain "$pr_cwd")" 'bookmarked directory shows the default icon and the bookmark name'
 
 PR_CWD_BOOKMARK_SYMBOL='B'
 run_hooks
-assert_eq ' B work' "$(text)" 'PR_CWD_BOOKMARK_SYMBOL set after load is used on the next prompt'
+assert_eq ' B work' "$(plain "$pr_cwd")" 'PR_CWD_BOOKMARK_SYMBOL set after load is used on the next prompt'
 
 cd "$home/plain"
 run_hooks
-assert_eq ' ~/plain' "$(text)" 'regular directory under home'
+assert_eq ' ~/plain' "$(plain "$pr_cwd")" 'regular directory under home'
+
+pr_cwd='stale'
+run_hooks
+assert_eq 'stale' "$pr_cwd" 'precmd skips the recompute when nothing changed'
 
 if (( EUID != 0 )) {
   chmod 555 "$tmp/ro"
   cd "$tmp/ro"
   run_hooks
-  assert_match "^ ${lock_icon} " "$(text)" 'read-only directory starts with the default lock icon'
+  assert_match "^ ${lock_icon} " "$(plain "$pr_cwd")" 'read-only directory starts with the default lock icon'
 
   PR_CWD_LOCK_SYMBOL='L'
   run_hooks
-  assert_match '^ L ' "$(text)" 'PR_CWD_LOCK_SYMBOL set after load is used on the next prompt'
-}
-
-harness_finish
-\e'\]8;;[^
-
-run_hooks
-assert_eq ' ~' "$(text)" 'home directory is shown as ~'
-
-cd "$home/proj"
-run_hooks
-assert_eq " $bookmark_icon work" "$(text)" 'bookmarked directory shows the default icon and the bookmark name'
-
-PR_CWD_BOOKMARK_SYMBOL='B'
-run_hooks
-assert_eq ' B work' "$(text)" 'PR_CWD_BOOKMARK_SYMBOL set after load is used on the next prompt'
-
-cd "$home/plain"
-run_hooks
-assert_eq ' ~/plain' "$(text)" 'regular directory under home'
-
-if (( EUID != 0 )) {
-  chmod 555 "$tmp/ro"
-  cd "$tmp/ro"
-  run_hooks
-  assert_match "^ ${lock_icon} " "$(text)" 'read-only directory starts with the default lock icon'
-
-  PR_CWD_LOCK_SYMBOL='L'
-  run_hooks
-  assert_match '^ L ' "$(text)" 'PR_CWD_LOCK_SYMBOL set after load is used on the next prompt'
-}
-
-harness_finish
-\a']#
-
-run_hooks
-assert_eq ' ~' "$(text)" 'home directory is shown as ~'
-
-cd "$home/proj"
-run_hooks
-assert_eq " $bookmark_icon work" "$(text)" 'bookmarked directory shows the default icon and the bookmark name'
-
-PR_CWD_BOOKMARK_SYMBOL='B'
-run_hooks
-assert_eq ' B work' "$(text)" 'PR_CWD_BOOKMARK_SYMBOL set after load is used on the next prompt'
-
-cd "$home/plain"
-run_hooks
-assert_eq ' ~/plain' "$(text)" 'regular directory under home'
-
-if (( EUID != 0 )) {
-  chmod 555 "$tmp/ro"
-  cd "$tmp/ro"
-  run_hooks
-  assert_match "^ ${lock_icon} " "$(text)" 'read-only directory starts with the default lock icon'
-
-  PR_CWD_LOCK_SYMBOL='L'
-  run_hooks
-  assert_match '^ L ' "$(text)" 'PR_CWD_LOCK_SYMBOL set after load is used on the next prompt'
-}
-
-harness_finish
-\a'/}"
-}
-
-cd "$home"
-load_plugin pr-cwd
-
-run_hooks
-assert_eq ' ~' "$(text)" 'home directory is shown as ~'
-
-cd "$home/proj"
-run_hooks
-assert_eq " $bookmark_icon work" "$(text)" 'bookmarked directory shows the default icon and the bookmark name'
-
-PR_CWD_BOOKMARK_SYMBOL='B'
-run_hooks
-assert_eq ' B work' "$(text)" 'PR_CWD_BOOKMARK_SYMBOL set after load is used on the next prompt'
-
-cd "$home/plain"
-run_hooks
-assert_eq ' ~/plain' "$(text)" 'regular directory under home'
-
-if (( EUID != 0 )) {
-  chmod 555 "$tmp/ro"
-  cd "$tmp/ro"
-  run_hooks
-  assert_match "^ ${lock_icon} " "$(text)" 'read-only directory starts with the default lock icon'
-
-  PR_CWD_LOCK_SYMBOL='L'
-  run_hooks
-  assert_match '^ L ' "$(text)" 'PR_CWD_LOCK_SYMBOL set after load is used on the next prompt'
+  assert_match '^ L ' "$(plain "$pr_cwd")" 'PR_CWD_LOCK_SYMBOL set after load is used on the next prompt'
 }
 
 harness_finish
