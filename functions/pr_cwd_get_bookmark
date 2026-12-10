@@ -1,17 +1,13 @@
 #!/usr/bin/env zsh
 
-
 local rpath="$(print -D ${1})"
+local line
 
-declare -a lines; lines=( "${(@f)"$(<${ZPM_BOOKMARKS_FILE:-"${XDG_CONFIG_HOME}/zsh/bookmarks"})"}" )
-declare -a grepped; grepped=( ${(M)lines:#${rpath}\|*} )
+for line in ${(f)"$(<${ZPM_BOOKMARKS_FILE:-"${XDG_CONFIG_HOME}/zsh/bookmarks"})"}; do
+  if [[ "${line%%|*}" == "$rpath" && "$line" == *'|'* ]]; then
+    print -rn -- "%{${c[cyan]}${c[bold]}%}${${line#*|}//\%/%%}%{${c[reset]}%}"
+    return 0
+  fi
+done
 
-if [[ ! -z "${grepped}" ]] then
-  echo -n "%{${c[cyan]}${c[bold]}%}"
-  echo -n ${grepped##*\|}
-  echo -n "%{${c[reset]}%}"
-
-  return 0
-else
-  return 1
-fi
+return 1

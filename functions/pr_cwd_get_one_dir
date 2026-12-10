@@ -1,5 +1,0 @@
-#!/usr/bin/env zsh
-
-echo -n "%{${c[red]}${c[bold]}%}/"
-echo -n "%{${c[blue]}${c[bold]}%}${PWD:t}"
-echo -n "%{${c[reset]}%}"

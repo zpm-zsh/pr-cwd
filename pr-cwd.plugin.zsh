@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
-DEPENDENCES_DEBIAN+=(jq)
-DEPENDENCES_ARCH+=(jq)
+0="${${ZERO:-${0:#$ZSH_ARGZERO}}:-${(%):-%N}}"
+0="${${(M)0:#/*}:-$PWD/$0}"
 
 if [[ $PMSPEC != *f* ]] {
   fpath+=( "${0:h}/functions" )
@@ -13,12 +13,16 @@ if (( $+functions[zpm] )); then
   zpm load zpm-zsh/helpers
 fi
 
-autoload -Uz pr_cwd_get_bookmark pr_cwd_get_one_dir pr_cwd_is_special pr_cwd_get_regular_dir
+autoload -Uz pr_cwd_get_bookmark pr_cwd_is_special pr_cwd_get_regular_dir
 
 typeset -g pr_cwd
 
 function _pr_cwd() {
-  local local_cwd=''
+  local local_cwd='' last_part first_part lock_icon=''
+
+  if [[ ! -w "$PWD" ]]; then
+    lock_icon="%{${c[red]}${c[dim]}%}%{${c[reset]}%} "
+  fi
 
   last_part="$(pr_cwd_is_special $PWD)"
   if [[ -n "$last_part" ]]; then
@@ -33,7 +37,7 @@ function _pr_cwd() {
 
       local is_root=''
       if [[ "${PWD:h}" == '/'* && "${PWD:h}" != '/'*'/'* && -n "${first_part}" ]]; then
-        local is_root="%{${c[red]}${c[bold]}%}/%{${c[reset]}%}"
+        is_root="%{${c[red]}${c[bold]}%}/%{${c[reset]}%}"
       fi
 
       local_cwd="${is_root}${first_part}%{${c[red]}${c[bold]}%}/%{${c[reset]}%}${last_part}"

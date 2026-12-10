@@ -2,7 +2,7 @@
 
 Plugin will create a global variable that can be displayed in prompts. 
 
-This plugin has good integration with [zpm-zsh/zshmarks](https://github.com/zpm-zsh/zshmarks).
+This plugin has good integration with [zpm-zsh/bookmarks](https://github.com/zpm-zsh/bookmarks).
 
 ![Record](record.gif)
 
@@ -12,11 +12,7 @@ This plugin has good integration with [zpm-zsh/zshmarks](https://github.com/zpm-
 PROMPT='$pr_cwd ...REST OF PROMPT'
 ```
 
-This plugin made to be fast. It runs in background and update information only if need.
-
 ## Installation
-
-### Please, install [jq](https://stedolan.github.io/jq/).
 
 ### This plugin depends on [zsh-helpers](https://github.com/zpm-zsh/helpers) and [zsh-colors](https://github.com/zpm-zsh/colors)
 
