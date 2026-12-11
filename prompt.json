@@ -28,6 +28,9 @@
     {
       "id": "home",
       "description": "Home directory.",
+      "when": {
+        "dir": "home"
+      },
       "sample": [
         {
           "text": "~",
@@ -41,6 +44,9 @@
     {
       "id": "regular",
       "description": "Regular directory: parent and current name separated by a red slash.",
+      "when": {
+        "dir": "regular"
+      },
       "sample": [
         {
           "text": "~",
@@ -68,6 +74,9 @@
     {
       "id": "bookmark",
       "description": "Bookmarked directory: icon and bookmark name.",
+      "when": {
+        "dir": "bookmark"
+      },
       "sample": [
         {
           "text": "{PR_CWD_BOOKMARK_SYMBOL} ",
@@ -88,6 +97,9 @@
     {
       "id": "read-only",
       "description": "Directory without write permission: lock icon before the path.",
+      "when": {
+        "dir": "read-only"
+      },
       "sample": [
         {
           "text": "{PR_CWD_LOCK_SYMBOL} ",
